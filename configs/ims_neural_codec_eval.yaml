@@ -1,0 +1,78 @@
+rule:
+  test_all_candidates: true   # Rule 0: never skip; only mark FAIL
+
+audio:
+  sample_rate_hz: 16000       # default; can override per codec
+  pesq_nb_rate_hz: 8000
+  latency_budget_ms: 120
+
+candidates_must_test:
+  - mimi
+  - lyra_v2
+
+# Optional: add more baselines later (still must-run if listed)
+candidates_optional:
+  # - bigcodec
+  # - wavtokenizer
+  # - speechtokenizer
+
+dataset:
+  total_files: 20
+  per_lang:
+    en: 10
+    zh_cn: 5
+    zh_tw: 5
+  seed: 42
+  clip_seconds:
+    min: 4
+    max: 10
+  sources:
+    en: librispeech_test_clean
+    zh_cn: aishell1_test
+    zh_tw: common_voice_zh_TW
+
+packetization:
+  modes:
+    - codec_frame
+    - rtp_20ms
+  rtp_frame_ms: 20
+
+loss:
+  models:
+    - name: iid
+      loss_rates: [0.01, 0.03, 0.05, 0.10, 0.20]
+    - name: gilbert_elliott
+      avg_loss_rates: [0.03, 0.05, 0.10]
+      avg_burst_lengths_packets: [2, 4, 6]   # 40-120 ms bursts at 20ms/packet
+  trials_per_condition: 3
+
+drop_policy:
+  - name: random_drop
+  - name: importance_drop
+    rules:
+      rvq_drop_last_codebooks: true          # EnCodec/Mimi/DAC-like
+      ordered_streams_drop_detail_first: true # PAST-like / multi-head designs
+      keep_time_invariant_codes: true         # if codec exposes them
+      anchor_frames_for_single_stream: true   # e.g. keep every Nth packet
+
+plc:
+  enabled: true
+  concealment_methods:
+    - repeat_last
+    - zero_fill
+    - token_interp
+  # optional next step:
+  # - token_predictor_plc
+
+metrics:
+  required:
+    - pesq_nb_moslqo
+    - stoi
+  optional:
+    - si_sdr
+
+runtime:
+  measure_on:
+    - cpu
+    - gpu
+  cpu_threads: [1, 4]

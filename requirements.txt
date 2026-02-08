@@ -1,0 +1,36 @@
+# ── Core ──
+torch
+torchaudio
+transformers
+datasets
+soundfile
+pyyaml
+python-dotenv
+numpy
+pandas
+pyarrow          # parquet I/O
+
+# ── Codec-specific ──
+encodec                   # Meta EnCodec
+descript-audio-codec      # DAC
+onnxruntime-gpu           # HILCodec (ONNX inference)
+# pylyra                  # Lyra v2 – optional, may need Bazel build
+
+# ── Metrics ──
+pesq                      # ITU-T P.862 NB
+pystoi                    # STOI
+torchmetrics              # SI-SDR and others
+
+# ── Profiling ──
+ptflops                   # MAC / FLOPs counting
+thop                      # alternative FLOPs counter
+
+# ── Demo / Reporting ──
+gradio
+plotly
+tabulate                  # markdown table rendering
+
+# ── Utilities ──
+tqdm
+librosa
+scipy
